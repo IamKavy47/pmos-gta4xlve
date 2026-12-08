@@ -3,6 +3,8 @@ on: workflow_dispatch
 jobs:
   build:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with: { path: port }
@@ -115,6 +117,18 @@ jobs:
           cp $W/*boot.img out/ || true
           cp -r $HOME/pmbwork/packages out/packages || true
           ls -lR out | head -50
+      - name: Publish non-proprietary packages as release "nightly"
+        if: success()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd "$HOME/pmbwork/packages/edge/aarch64"
+          ls -l
+          gh release delete nightly -R "$GITHUB_REPOSITORY" --cleanup-tag -y || true
+          # device + kernel packages only; firmware-*.apk holds vendor blobs and must stay private
+          gh release create nightly -R "$GITHUB_REPOSITORY" --title nightly \
+            --notes "Latest CI build of the device and kernel packages (no vendor firmware)." \
+            device-*.apk linux-*.apk
+
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: pmos-gta4xlve, path: out }
