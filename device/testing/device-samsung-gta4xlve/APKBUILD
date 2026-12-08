@@ -12,7 +12,6 @@ depends="
 	linux-samsung-gta4xlve
 	mkbootimg
 	postmarketos-base
-	soc-qcom-sm7125
 "
 makedepends="devicepkg-dev"
 source="deviceinfo"
@@ -28,7 +27,7 @@ package() {
 
 nonfree_firmware() {
 	pkgdesc="Modem, Wi-Fi, ADSP/CDSP and GPU firmware"
-	depends="firmware-samsung-gta4xlve soc-qcom-sm7125-nonfree-firmware"
+	depends="firmware-samsung-gta4xlve msm-modem tqftpserv"
 	mkdir "$subpkgdir"
 }
 
