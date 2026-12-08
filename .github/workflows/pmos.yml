@@ -56,6 +56,11 @@ jobs:
           pmbootstrap -y build firmware-samsung-gta4xlve
           pmbootstrap -y build device-samsung-gta4xlve
 
+      - name: Show pmbootstrap log on failure
+        if: failure()
+        run: |
+          tail -n 120 "$HOME/pmbwork/log.txt" || true
+
       - name: Install rootfs image
         run: pmbootstrap -y install --no-sshd --password pmos || pmbootstrap -y install
 
