@@ -11,8 +11,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y python3 git openssl qemu-user-static binfmt-support
-          for u in https://gitlab.postmarketos.org/postmarketOS/pmbootstrap.git \
-                   https://gitlab.nura.eco/nura/pmbootstrap.git ; do
+          for u in https://gitlab.nura.eco/nura/pmbootstrap.git \
+                   https://gitlab.postmarketos.org/postmarketOS/pmbootstrap.git ; do
             git clone --depth 1 "$u" "$HOME/pmbootstrap" && break
           done
           mkdir -p "$HOME/.local/bin"
@@ -22,8 +22,8 @@ jobs:
 
       - name: Get pmaports and add our packages
         run: |
-          for u in https://gitlab.postmarketos.org/postmarketOS/pmaports.git \
-                   https://gitlab.nura.eco/nura/pmaports.git ; do
+          for u in https://gitlab.nura.eco/nura/pmaports.git \
+                   https://gitlab.postmarketos.org/postmarketOS/pmaports.git ; do
             git clone --depth 1 "$u" "$HOME/pmaports" && break
           done
           cp -r port/device/testing/* "$HOME/pmaports/device/testing/"
