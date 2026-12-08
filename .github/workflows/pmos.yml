@@ -49,6 +49,17 @@ jobs:
             -p 'gta4xlve-firmware-1.tar.xz' -D "$HOME/pmbwork/cache_distfiles"
           ls -l "$HOME/pmbwork/cache_distfiles"
 
+      - name: Pre-seed kernel source via git (avoids codeload 429)
+        run: |
+          SHA=$(sed -n 's/^_commit="\([0-9a-f]*\)"/\1/p' port/device/testing/linux-samsung-gta4xlve/APKBUILD)
+          echo "kernel commit: $SHA"
+          mkdir -p "$HOME/ksrc" && cd "$HOME/ksrc"
+          git init -q .
+          git remote add origin https://github.com/iamkavy47/linux
+          for i in 1 2 3 4 5; do git fetch -q --depth 1 origin "$SHA" && break || sleep 20; done
+          git archive --format=tar --prefix="linux-$SHA/" FETCH_HEAD | gzip -1 > "$HOME/pmbwork/cache_distfiles/linux-$SHA.tar.gz"
+          ls -l "$HOME/pmbwork/cache_distfiles"
+
       - name: Checksums and build
         run: |
           run() { "$@" || { echo "=== FAILED: $* ==="; tail -n 80 "$HOME/pmbwork/log.txt"; exit 1; }; }
