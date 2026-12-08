@@ -1,0 +1,14 @@
+#!/bin/sh
+# The kernel tries to load adsp.mbn/cdsp.mbn very early, before the root filesystem
+# (with /lib/firmware) is available. Start them again now that it is.
+for r in /sys/class/remoteproc/remoteproc*; do
+	[ -e "$r/name" ] || continue
+	case "$(cat "$r/name")" in
+		adsp|cdsp)
+			if [ "$(cat "$r/state")" = "offline" ]; then
+				echo start > "$r/state" || echo "gta4xlve-dsp: could not start $(cat "$r/name")" >&2
+			fi
+			;;
+	esac
+done
+exit 0

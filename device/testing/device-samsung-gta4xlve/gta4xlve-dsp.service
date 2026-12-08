@@ -1,0 +1,12 @@
+[Unit]
+Description=Start the ADSP and CDSP remote processors (audio, sensors)
+After=local-fs.target systemd-udevd.service
+Before=sound.target multi-user.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/libexec/gta4xlve-dsp-start
+
+[Install]
+WantedBy=multi-user.target

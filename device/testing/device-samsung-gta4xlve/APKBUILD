@@ -3,7 +3,7 @@
 pkgname=device-samsung-gta4xlve
 pkgdesc="Samsung Galaxy Tab S6 Lite (2022) Wi-Fi"
 pkgver=1
-pkgrel=0
+pkgrel=1
 url="https://postmarketos.org"
 license="MIT"
 arch="aarch64"
@@ -12,9 +12,14 @@ depends="
 	linux-samsung-gta4xlve
 	mkbootimg
 	postmarketos-base
+	alsa-utils
 "
 makedepends="devicepkg-dev"
-source="deviceinfo"
+source="
+	deviceinfo
+	gta4xlve-dsp.service
+	gta4xlve-dsp-start
+"
 subpackages="$pkgname-nonfree-firmware:nonfree_firmware"
 
 build() {
@@ -27,8 +32,20 @@ package() {
 
 nonfree_firmware() {
 	pkgdesc="Modem, Wi-Fi, ADSP/CDSP and GPU firmware"
-	depends="firmware-samsung-gta4xlve msm-modem tqftpserv"
-	mkdir "$subpkgdir"
+	depends="
+		firmware-samsung-gta4xlve
+		linux-firmware-qcom
+		wireless-regdb
+		msm-modem
+		tqftpserv
+	"
+	install -Dm755 "$srcdir"/gta4xlve-dsp-start \
+		"$subpkgdir"/usr/libexec/gta4xlve-dsp-start
+	install -Dm644 "$srcdir"/gta4xlve-dsp.service \
+		"$subpkgdir"/usr/lib/systemd/system/gta4xlve-dsp.service
+	mkdir -p "$subpkgdir"/usr/lib/systemd/system/multi-user.target.wants
+	ln -sf ../gta4xlve-dsp.service \
+		"$subpkgdir"/usr/lib/systemd/system/multi-user.target.wants/gta4xlve-dsp.service
 }
 
 sha512sums=""
