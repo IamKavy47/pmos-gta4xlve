@@ -74,9 +74,11 @@ jobs:
           tail -n 120 "$HOME/pmbwork/log.txt" || true
 
       - name: Install rootfs image
-        run: pmbootstrap -y install --no-sshd --password pmos || pmbootstrap -y install
+        run: |
+          pmbootstrap -y install --no-sshd --password pmos || { echo "=== INSTALL FAILED ==="; grep -n -i -B2 -A6 "ERROR\|unable to select\|breaks\|conflict" "$HOME/pmbwork/log.txt" | tail -n 120; exit 1; }
 
       - name: Collect outputs
+        if: always()
         run: |
           mkdir out
           W=$HOME/pmbwork/chroot_native/home/pmos/rootfs
@@ -85,4 +87,5 @@ jobs:
           cp -r $HOME/pmbwork/packages out/packages || true
           ls -lR out | head -50
       - uses: actions/upload-artifact@v4
+        if: always()
         with: { name: pmos-gta4xlve, path: out }
