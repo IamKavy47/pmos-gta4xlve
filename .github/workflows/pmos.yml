@@ -63,10 +63,18 @@ jobs:
       - name: Restore built packages cache
         uses: actions/cache/restore@v4
         with:
-          path: ~/pmbwork/packages
-          key: pmb-pkgs-${{ hashFiles('port/device/testing/linux-samsung-gta4xlve/**') }}-none
+          path: |
+            ~/pmbwork/packages
+            ~/pmbwork/config_abuild
+          key: pmb2-pkgs-${{ hashFiles('port/device/testing/linux-samsung-gta4xlve/**') }}-none
           restore-keys: |
-            pmb-pkgs-${{ hashFiles('port/device/testing/linux-samsung-gta4xlve/**') }}-
+            pmb2-pkgs-${{ hashFiles('port/device/testing/linux-samsung-gta4xlve/**') }}-
+
+      - name: Fix ownership of restored cache
+        run: |
+          for d in packages config_abuild; do
+            [ -d "$HOME/pmbwork/$d" ] && sudo chown -R 12345:12345 "$HOME/pmbwork/$d" || true
+          done
 
       - name: Checksums and build
         run: |
@@ -76,12 +84,18 @@ jobs:
           run pmbootstrap -y build firmware-samsung-gta4xlve
           run pmbootstrap -y build device-samsung-gta4xlve
 
+      - name: Make cache readable
+        if: always()
+        run: sudo chmod -R a+rX "$HOME/pmbwork/packages" "$HOME/pmbwork/config_abuild" || true
+
       - name: Save built packages cache
         if: always()
         uses: actions/cache/save@v4
         with:
-          path: ~/pmbwork/packages
-          key: pmb-pkgs-${{ hashFiles('port/device/testing/linux-samsung-gta4xlve/**') }}-${{ github.run_id }}
+          path: |
+            ~/pmbwork/packages
+            ~/pmbwork/config_abuild
+          key: pmb2-pkgs-${{ hashFiles('port/device/testing/linux-samsung-gta4xlve/**') }}-${{ github.run_id }}
 
       - name: Show pmbootstrap log on failure
         if: failure()
