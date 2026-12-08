@@ -1,0 +1,58 @@
+# Maintainer: iamkavy47
+_flavor="samsung-gta4xlve"
+pkgname=linux-$_flavor
+pkgver=7.3.0
+pkgrel=0
+pkgdesc="Kernel for Samsung Galaxy Tab S6 Lite (2022) Wi-Fi (SM7125)"
+arch="aarch64"
+_carch="arm64"
+url="https://github.com/iamkavy47/linux"
+license="GPL-2.0-only"
+options="!strip !check !tracedeps pmb:cross-native"
+makedepends="
+	bison
+	clang
+	findutils
+	flex
+	lld
+	llvm
+	openssl-dev
+	perl
+	postmarketos-installkernel
+	python3
+"
+# Pin a commit of iamkavy47/linux (set by CI via KCOMMIT, or edit here)
+_commit="7f180e825"
+source="
+	linux-$_commit.tar.gz::$url/archive/$_commit.tar.gz
+	config-$_flavor.$arch
+"
+builddir="$srcdir/linux-$_commit"
+
+prepare() {
+	default_prepare
+	cp "$srcdir/config-$_flavor.$arch" .config
+	# the config was produced with Ubuntu clang; let kbuild re-resolve it
+	make ARCH="$_carch" LLVM=1 olddefconfig
+}
+
+build() {
+	unset LDFLAGS
+	make ARCH="$_carch" LLVM=1 \
+		KBUILD_BUILD_VERSION="$((pkgrel + 1))-$_flavor"
+}
+
+package() {
+	mkdir -p "$pkgdir"/boot
+	make zinstall modules_install dtbs_install \
+		ARCH="$_carch" LLVM=1 \
+		INSTALL_PATH="$pkgdir"/boot/ \
+		INSTALL_MOD_PATH="$pkgdir" \
+		INSTALL_MOD_STRIP=1 \
+		INSTALL_DTBS_PATH="$pkgdir"/boot/dtbs
+	rm -f "$pkgdir"/lib/modules/*/build "$pkgdir"/lib/modules/*/source
+	install -D "$builddir"/include/config/kernel.release \
+		"$pkgdir"/usr/share/kernel/$_flavor/kernel.release
+}
+
+sha512sums=""

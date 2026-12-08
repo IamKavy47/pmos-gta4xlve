@@ -1,0 +1,35 @@
+# Reference: <https://postmarketos.org/devicepkg>
+# Maintainer: iamkavy47
+pkgname=device-samsung-gta4xlve
+pkgdesc="Samsung Galaxy Tab S6 Lite (2022) Wi-Fi"
+pkgver=1
+pkgrel=0
+url="https://postmarketos.org"
+license="MIT"
+arch="aarch64"
+options="!check !archcheck"
+depends="
+	linux-samsung-gta4xlve
+	mkbootimg
+	postmarketos-base
+	soc-qcom-sm7125
+"
+makedepends="devicepkg-dev"
+source="deviceinfo"
+subpackages="$pkgname-nonfree-firmware:nonfree_firmware"
+
+build() {
+	devicepkg_build $startdir $pkgname
+}
+
+package() {
+	devicepkg_package $startdir $pkgname
+}
+
+nonfree_firmware() {
+	pkgdesc="Modem, Wi-Fi, ADSP/CDSP and GPU firmware"
+	depends="firmware-samsung-gta4xlve soc-qcom-sm7125-nonfree-firmware"
+	mkdir "$subpkgdir"
+}
+
+sha512sums=""

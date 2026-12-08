@@ -1,0 +1,52 @@
+name: build-pmos-gta4xlve
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: port }
+      - name: Install pmbootstrap
+        run: |
+          sudo apt-get update && sudo apt-get install -y python3-pip git
+          pip install --user pmbootstrap
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+      - name: Init pmbootstrap
+        run: |
+          pmbootstrap --work "$HOME/work" --aports "$HOME/pmaports" pull || true
+          git clone --depth 1 https://gitlab.postmarketos.org/postmarketOS/pmaports.git "$HOME/pmaports" || true
+          cp -r port/device/testing/* "$HOME/pmaports/device/testing/"
+          mkdir -p ~/.config
+          cat > ~/.config/pmbootstrap_v3.cfg <<CFG
+          [pmbootstrap]
+          aports = $HOME/pmaports
+          work = $HOME/work
+          device = samsung-gta4xlve
+          ui = console
+          user = pmos
+          kernel = stable
+          CFG
+      - name: Fetch firmware tarball (private)
+        env: { GH_TOKEN: "${{ secrets.FW_TOKEN }}" }
+        run: |
+          # sources must be reachable by abuild: put it in the distfiles cache
+          mkdir -p "$HOME/work/cache_distfiles"
+          gh release download v1 -R IamKavy47/iamkavy47-gta4xlve-firmware -p '*.tar.xz' -D "$HOME/work/cache_distfiles"
+          cd "$HOME/work/cache_distfiles" && for f in gta4xlve-firmware-*.tar.xz; do cp $f gta4xlve-firmware-1.tar.xz || true; done
+      - name: Checksums and build
+        run: |
+          pmbootstrap -y checksum linux-samsung-gta4xlve firmware-samsung-gta4xlve device-samsung-gta4xlve
+          pmbootstrap -y build linux-samsung-gta4xlve
+          pmbootstrap -y build firmware-samsung-gta4xlve
+          pmbootstrap -y build device-samsung-gta4xlve
+      - name: Install rootfs image
+        run: pmbootstrap -y install --no-sshd --password pmos || pmbootstrap -y install
+      - name: Collect outputs
+        run: |
+          mkdir out
+          W=$HOME/work/chroot_native/home/pmos/rootfs
+          cp $W/samsung-gta4xlve.img out/ || true
+          cp $W/*boot.img out/ || true
+          cp -r $HOME/work/packages out/packages || true
+      - uses: actions/upload-artifact@v4
+        with: { name: pmos-gta4xlve, path: out }

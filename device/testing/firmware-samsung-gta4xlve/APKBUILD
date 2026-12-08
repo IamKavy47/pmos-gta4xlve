@@ -1,0 +1,20 @@
+# Maintainer: iamkavy47
+pkgname=firmware-samsung-gta4xlve
+pkgdesc="Firmware for Samsung Galaxy Tab S6 Lite (2022) Wi-Fi (from the device's own vendor partitions)"
+pkgver=1
+pkgrel=0
+url="https://github.com/iamkavy47"
+license="custom:proprietary"
+arch="aarch64"
+options="!check !strip !archcheck !tracedeps !spdx"
+# Tarball made by tools/make-fw-tarball.sh on the tablet; hosted as a
+# release asset of a PRIVATE repo (Samsung/Qualcomm blobs, do not publish).
+source="gta4xlve-firmware-$pkgver.tar.xz::https://github.com/IamKavy47/iamkavy47-gta4xlve-firmware/releases/download/v$pkgver/gta4xlve-firmware-$pkgver.tar.xz"
+builddir="$srcdir"
+
+package() {
+	mkdir -p "$pkgdir"/lib/firmware
+	cp -a "$srcdir"/lib/firmware/. "$pkgdir"/lib/firmware/
+}
+
+sha512sums=""
