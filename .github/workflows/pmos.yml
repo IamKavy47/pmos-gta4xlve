@@ -51,10 +51,11 @@ jobs:
 
       - name: Checksums and build
         run: |
-          pmbootstrap -y checksum linux-samsung-gta4xlve firmware-samsung-gta4xlve device-samsung-gta4xlve
-          pmbootstrap -y build linux-samsung-gta4xlve
-          pmbootstrap -y build firmware-samsung-gta4xlve
-          pmbootstrap -y build device-samsung-gta4xlve
+          run() { "$@" || { echo "=== FAILED: $* ==="; tail -n 80 "$HOME/pmbwork/log.txt"; exit 1; }; }
+          run pmbootstrap -y checksum linux-samsung-gta4xlve firmware-samsung-gta4xlve device-samsung-gta4xlve
+          run pmbootstrap -y build linux-samsung-gta4xlve
+          run pmbootstrap -y build firmware-samsung-gta4xlve
+          run pmbootstrap -y build device-samsung-gta4xlve
 
       - name: Show pmbootstrap log on failure
         if: failure()
