@@ -1,5 +1,11 @@
 name: build-pmos-gta4xlve
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      discover_only:
+        description: "Only print where pmbootstrap keeps its signing keys, then stop"
+        type: boolean
+        default: false
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -68,9 +74,9 @@ jobs:
           path: |
             ~/pmbwork/packages
             ~/pmbwork/config_abuild
-          key: pmb2-pkgs-${{ hashFiles('port/device/testing/linux-samsung-gta4xlve/**') }}-none
+          key: pmb3-pkgs-${{ hashFiles('port/device/testing/linux-samsung-gta4xlve/**') }}-none
           restore-keys: |
-            pmb2-pkgs-${{ hashFiles('port/device/testing/linux-samsung-gta4xlve/**') }}-
+            pmb3-pkgs-${{ hashFiles('port/device/testing/linux-samsung-gta4xlve/**') }}-
 
       - name: Fix ownership of restored cache
         run: |
@@ -78,7 +84,19 @@ jobs:
             [ -d "$HOME/pmbwork/$d" ] && sudo chown -R 12345:12345 "$HOME/pmbwork/$d" || true
           done
 
+      - name: Discover key locations (only when discover_only is ticked)
+        if: ${{ inputs.discover_only }}
+        run: |
+          pmbootstrap -y checksum firmware-samsung-gta4xlve || true
+          pmbootstrap -y build firmware-samsung-gta4xlve --force || true
+          echo "--- work dir"; sudo ls -la "$HOME/pmbwork"
+          echo "--- key files"; sudo find "$HOME/pmbwork" -maxdepth 7 \( -name '*.rsa' -o -name '*.rsa.pub' \) 2>/dev/null
+          echo "--- config dirs"; sudo ls -la "$HOME/pmbwork/config_abuild" "$HOME/pmbwork/config_apk_keys" 2>&1
+          echo "--- mounts"; mount | grep -iE "abuild|apk" || true
+          echo "Stopping on purpose (discover_only)."; exit 1
+
       - name: Checksums and build
+        if: ${{ !inputs.discover_only }}
         run: |
           run() { "$@" || { echo "=== FAILED: $* ==="; tail -n 80 "$HOME/pmbwork/log.txt"; exit 1; }; }
           run pmbootstrap -y checksum linux-samsung-gta4xlve firmware-samsung-gta4xlve device-samsung-gta4xlve
@@ -91,13 +109,13 @@ jobs:
         run: sudo chmod -R a+rX "$HOME/pmbwork/packages" "$HOME/pmbwork/config_abuild" || true
 
       - name: Save built packages cache
-        if: always()
+        if: ${{ always() && !inputs.discover_only }}
         uses: actions/cache/save@v4
         with:
           path: |
             ~/pmbwork/packages
             ~/pmbwork/config_abuild
-          key: pmb2-pkgs-${{ hashFiles('port/device/testing/linux-samsung-gta4xlve/**') }}-${{ github.run_id }}
+          key: pmb3-pkgs-${{ hashFiles('port/device/testing/linux-samsung-gta4xlve/**') }}-${{ github.run_id }}
 
       - name: Show pmbootstrap log on failure
         if: failure()
