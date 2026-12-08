@@ -44,6 +44,7 @@ jobs:
         env: { GH_TOKEN: "${{ secrets.FW_TOKEN }}" }
         run: |
           mkdir -p "$HOME/pmbwork/cache_distfiles"
+          [ -f "$HOME/pmbwork/version" ] || echo 9 > "$HOME/pmbwork/version"
           gh release download v1 -R IamKavy47/iamkavy47-gta4xlve-firmware \
             -p 'gta4xlve-firmware-1.tar.xz' -D "$HOME/pmbwork/cache_distfiles"
           ls -l "$HOME/pmbwork/cache_distfiles"
