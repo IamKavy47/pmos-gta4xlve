@@ -1,4 +1,4 @@
-# Maintainer: iamkavy47
+# Maintainer: IamKavy47 <IamKavy47@users.noreply.github.com>
 _flavor="samsung-gta4xlve"
 pkgname=linux-$_flavor
 pkgver=7.3.0

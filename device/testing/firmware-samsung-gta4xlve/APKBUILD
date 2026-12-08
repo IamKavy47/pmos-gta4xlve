@@ -1,4 +1,4 @@
-# Maintainer: iamkavy47
+# Maintainer: IamKavy47 <IamKavy47@users.noreply.github.com>
 pkgname=firmware-samsung-gta4xlve
 pkgdesc="Firmware for Samsung Galaxy Tab S6 Lite (2022) Wi-Fi (from the device's own vendor partitions)"
 pkgver=1

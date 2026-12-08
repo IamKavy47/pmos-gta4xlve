@@ -1,5 +1,5 @@
 # Reference: <https://postmarketos.org/devicepkg>
-# Maintainer: iamkavy47
+# Maintainer: IamKavy47 <IamKavy47@users.noreply.github.com>
 pkgname=device-samsung-gta4xlve
 pkgdesc="Samsung Galaxy Tab S6 Lite (2022) Wi-Fi"
 pkgver=1
