@@ -22,7 +22,7 @@ makedepends="
 	python3
 "
 # Pin a commit of iamkavy47/linux (set by CI via KCOMMIT, or edit here)
-_commit="7f180e825764b6b268f990d4ad0a3d871d747655"
+_commit="f52f237747d94bcdc085f0e87242faa1808f91df"
 source="
 	linux-$_commit.tar.gz::$url/archive/$_commit.tar.gz
 	config-$_flavor.$arch
